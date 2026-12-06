@@ -39,7 +39,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: ReactNo
 export const scopeLine = (p: SectionProps, a?: Analytics | null) => {
   const names = p.filters.accountIds.length
     ? p.state.accounts.filter((x) => p.filters.accountIds.includes(x.id)).map((x) => `${x.name} (${PLATFORM_LABELS[x.platform]})`).join(', ')
-    : `All ${p.state.accounts.length} account${p.state.accounts.length === 1 ? '' : 's'}`;
+    : p.state.accounts.length === 1 ? '1 account' : `All ${p.state.accounts.length} accounts`;
   const cmp = a?.compare ? `, compared with ${fmtRange(a.compare)}` : '';
   const camp = p.filters.campaign === '__untagged__' ? ', posts not in a campaign' : p.filters.campaign ? `, campaign “${p.filters.campaign}”` : '';
   return `${names}: ${fmtRange(p.filters.range)}${cmp}${camp}`;

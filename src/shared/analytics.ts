@@ -62,6 +62,8 @@ export interface Analytics {
   campaigns: GroupStat[];
   topByRate: PostRow[];
   topByEngagements: PostRow[];
+  /** Posts per account in each period: shows when a comparison is uneven because an account has no data in one period. */
+  coverage: { accountId: number; name: string; current: number; previous: number }[];
   insights: Insight[];
 }
 
@@ -159,6 +161,7 @@ export function buildAnalytics({ accounts, posts, daily, range, compare }: Analy
     campaigns: byCampaign(cur),
     topByRate: topPosts(rows, 'erReach', 10),
     topByEngagements: topPosts(rows, 'engagements', 10),
+    coverage: accounts.map((a) => ({ accountId: a.id, name: a.name, current: cur.filter((p) => p.accountId === a.id).length, previous: prev.filter((p) => p.accountId === a.id).length })),
   };
   return { ...partial, insights: buildInsights(partial, cur) };
 }

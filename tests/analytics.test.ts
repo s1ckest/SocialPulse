@@ -82,6 +82,15 @@ describe('buildAnalytics', () => {
     expect(buildAnalytics({ accounts, posts, daily: d, range, compare }).insights).toEqual(a.insights);
   });
 
+  it('flags a comparison where an account has no posts in one period', () => {
+    expect(a.coverage).toEqual([{ accountId: 1, name: 'Shop IG', current: 6, previous: 5 }, { accountId: 2, name: 'Shop TT', current: 6, previous: 0 }]);
+    const c = a.insights.find((i) => i.id === 'coverage')!;
+    expect(c.kind).toBe('limit');
+    expect(c.detail).toContain('No posts in the comparison period for: Shop TT.');
+    const one = buildAnalytics({ accounts: [accounts[0]], posts: posts.filter((p) => p.accountId === 1), daily: d, range, compare });
+    expect(one.insights.some((i) => i.id === 'coverage')).toBe(false);
+  });
+
   it('says when there is not enough data instead of guessing', () => {
     const thin = buildAnalytics({ accounts, posts: posts.slice(0, 3), daily: [], range, compare });
     const byId = Object.fromEntries(thin.insights.map((i) => [i.id, i]));

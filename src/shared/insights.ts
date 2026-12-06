@@ -44,6 +44,13 @@ export function buildInsights(a: Input, posts?: PostRecord[]): Insight[] {
   }
 
   // Period comparison
+  const missingBefore = a.compare ? a.coverage.filter((c) => c.current > 0 && c.previous === 0) : [];
+  const missingNow = a.compare ? a.coverage.filter((c) => c.current === 0 && c.previous > 0) : [];
+  if (missingBefore.length || missingNow.length) {
+    const names = (cs: typeof missingBefore) => cs.map((c) => c.name).join(', ');
+    out.push({ id: 'coverage', kind: 'limit', title: 'The periods do not cover the same accounts',
+      detail: `${missingBefore.length ? `No posts in the comparison period for: ${names(missingBefore)}. ` : ''}${missingNow.length ? `No posts in this period for: ${names(missingNow)}. ` : ''}Period-over-period changes partly reflect which data was imported, not only performance. Filter to one account for a like-for-like comparison.` });
+  }
   if (prev && a.compare) {
     const c = cur[rate].value, p = prev[rate].value;
     if (cur.posts < MIN_SAMPLE || prev.posts < MIN_SAMPLE) {
